@@ -26,6 +26,7 @@ if (process.env.NODE_ENV !== 'production') {
   const liveReloadServer = livereload.createServer({
     exts: ['html', 'css', 'js', 'ejs'],
     delay: 100,
+    applyCSSLive: false,
   });
 
   liveReloadServer.watch([

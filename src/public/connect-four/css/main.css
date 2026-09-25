@@ -1,3 +1,19 @@
+
 #board {
     fill: cornflowerblue;
+    rx: 20px;
+
+    --cell-size-factor: 75%;
+}
+
+.cell {
+    fill: black;
+}
+
+.cell.filled {
+    fill: mediumslateblue;
+}
+
+.cell.filled.opponent {
+    fill: mediumvioletred;
 }

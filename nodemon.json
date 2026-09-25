@@ -1,0 +1,4 @@
+{
+  "ext": "js,mjs,cjs,json",
+  "ignore": ["node_modules", "src/public", "src/views"]
+}
