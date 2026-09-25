@@ -17,3 +17,11 @@
 .cell.filled.opponent {
     fill: mediumvioletred;
 }
+
+#turn-indicator::after {
+    content: 'Your'
+}
+
+#turn-indicator.opponent::after {
+    content: 'Opponent\'s';
+}

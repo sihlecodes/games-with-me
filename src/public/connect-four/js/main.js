@@ -8,6 +8,7 @@ const COLUMNS = 7;
 const ROWS = 6;
 
 const canvas = document.getElementById('canvas');
+const turnIndicator = document.getElementById('turn-indicator');
 
 const cellSize = setupBoard(canvas, {
   columns: COLUMNS,
@@ -23,7 +24,7 @@ canvas.addEventListener('pointerdown', (event) => {
   socket.emit(events.PLACE, column);
 });
 
-socket.on(events.PLACE, (column, playerId) => {
+socket.on(events.PLACE, (column, playerID) => {
   // console.log('column received:', column);
   const cellGroup = canvas.getElementById('cell-group');
   const index = (ROWS * COLUMNS - COLUMNS) + column;
@@ -34,6 +35,17 @@ socket.on(events.PLACE, (column, playerId) => {
   cell.classList.add('filled');
   cell.classList.remove('opponent');
 
-  if (playerId !== socket.id)
+  if (playerID !== socket.id)
     cell.classList.add('opponent');
+
+  turnIndicator.classList.toggle('opponent');
+});
+
+socket.on(events.RESTART, (startingPlayerID) => {
+  const filledCells = canvas.getElementsByClassName('filled');
+
+  for (const _child of filledCells)
+    cell.classList.remove(['filled', 'opponent']);
+
+  turnIndicator.classList.toggle('opponent', startingPlayerID !== socket.id);
 });

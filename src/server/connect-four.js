@@ -2,12 +2,15 @@ import events from '../public/connect-four/js/events.js';
 import namespaces from '../public/shared/namespaces.js';
 
 // probably move this to redis at some point
-const GameState = {
+// also work on room logic
+export const GameState = {
   board: [],
-  playerIds: [],
+  playerIDs: [],
   turn: 0,
   isPlaying: false,
 };
+
+const PLAYER_COUNT = 2;
 
 const clientHandlers = {
   [events.PLACE]: function(io, socket, column) {
@@ -16,7 +19,7 @@ const clientHandlers = {
 
     console.log(socket.id, 'placed:', column);
 
-    if (socket.id == GameState.playerIds[GameState.turn % 2]) {
+    if (socket.id == getCurrentPlayerID()) {
       io.emit(events.PLACE, column, socket.id);
       GameState.turn += 1;
     }
@@ -27,8 +30,14 @@ const clientHandlers = {
 
   [events.DISCONNECT]: function (io, socket) {
     console.log('a player disconnected from connect four');
-    GameState.playerIds = GameState.playerIds.filter((e) => e !== socket.id);
-  }
+    GameState.playerIDs = GameState.playerIDs.filter((e) => e !== socket.id);
+
+    // handle game pausing / termination
+  },
+}
+
+export function getCurrentPlayerID() {
+  return GameState.playerIDs[GameState.turn % PLAYER_COUNT];
 }
 
 function connectEventHandlers(handlers, io, socket) {
@@ -37,16 +46,18 @@ function connectEventHandlers(handlers, io, socket) {
 }
 
 function onClientConnect(io, socket) {
-  if (GameState.playerIds.length === 2)
+  if (GameState.playerIDs.length === 2) {
+    console.log('Room is full');
     return;
+  }
 
-  GameState.playerIds.push(socket.id);
+  GameState.playerIDs.push(socket.id);
   console.log('a player connected to connect four');
 
-  if (GameState.playerIds.length == 2) {
+  if (GameState.playerIDs.length == 2) {
     GameState.isPlaying = true;
 
-    io.emit(events.RESTART);
+    io.emit(events.RESTART, GameState.playerIDs[0]);
     console.log('game started now.');
     console.log(GameState);
   }
