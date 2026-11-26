@@ -24,12 +24,11 @@ const clientHandlers = {
       GameState.turn += 1;
     }
 
-    console.log('emitting');
     console.log(GameState);
   },
 
   [events.DISCONNECT]: function (io, socket) {
-    console.log('a player disconnected from connect four');
+    console.log('A player disconnected from connect four');
     GameState.playerIDs = GameState.playerIDs.filter((e) => e !== socket.id);
 
     // handle game pausing / termination
@@ -40,25 +39,37 @@ export function getCurrentPlayerID() {
   return GameState.playerIDs[GameState.turn % PLAYER_COUNT];
 }
 
+function restart() {
+  // GameState.turn = 0;
+  GameState.isPlaying = true;
+}
+
 function connectEventHandlers(handlers, io, socket) {
   for (const event in handlers)
     socket.on(event, handlers[event].bind(null, io, socket));
 }
 
 function onClientConnect(io, socket) {
+  // TODO: sync the board as well
+  if (socket.recovered) {
+    socket.emit(events.SYNC, getCurrentPlayerID());
+    console.log('Socket state recovered');
+    return;
+  }
+
   if (GameState.playerIDs.length === 2) {
     console.log('Room is full');
     return;
   }
 
   GameState.playerIDs.push(socket.id);
-  console.log('a player connected to connect four');
+  console.log('A player connected to connect four');
 
   if (GameState.playerIDs.length == 2) {
-    GameState.isPlaying = true;
+    restart();
 
     io.emit(events.RESTART, GameState.playerIDs[0]);
-    console.log('game started now.');
+    console.log('Game started now.');
     console.log(GameState);
   }
 

@@ -29,8 +29,6 @@ socket.on(events.PLACE, (column, playerID) => {
   const cellGroup = canvas.getElementById('cell-group');
   const index = (ROWS * COLUMNS - COLUMNS) + column;
 
-  console.log(cellGroup);
-
   const cell = cellGroup.childNodes[index];
   cell.classList.add('filled');
   cell.classList.remove('opponent');
@@ -44,8 +42,13 @@ socket.on(events.PLACE, (column, playerID) => {
 socket.on(events.RESTART, (startingPlayerID) => {
   const filledCells = canvas.getElementsByClassName('filled');
 
-  for (const _child of filledCells)
-    cell.classList.remove(['filled', 'opponent']);
+  for (const cells of filledCells)
+    cells.classList.remove(['filled', 'opponent']);
 
+  console.log('restarting...');
   turnIndicator.classList.toggle('opponent', startingPlayerID !== socket.id);
+});
+
+socket.on(events.SYNC, (currentPlayerID) => {
+  turnIndicator.classList.toggle('opponent', currentPlayerID !== socket.id);
 });
